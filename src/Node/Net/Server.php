@@ -4,33 +4,37 @@ $exports = [];
 
 // Event-only TCP server placeholder. Listening emits events without opening
 // a socket; HTTP servers delegate through their httpListen callback.
-class PhpursMockNetServer
-{
-    public $handlers = [];
-    public $any = null;
-
-    public function on($event, $cb)
+if (!\class_exists(MockNetServer::class, false)) {
+    class MockNetServer
     {
-        $key =
-            is_string($event) && strpos($event, 'Symbol(') === 0 ? substr($event, 7, -1) : $event;
-        $this->handlers[$key][] = $cb;
-        return $this;
-    }
+        public $handlers = [];
+        public $any = null;
 
-    public function emit($event, ...$args)
-    {
-        foreach ($this->handlers[$event] ?? [] as $cb) {
-            $cb(...$args);
+        public function on($event, $cb)
+        {
+            $key =
+                is_string($event) && strpos($event, 'Symbol(') === 0
+                    ? substr($event, 7, -1)
+                    : $event;
+            $this->handlers[$key][] = $cb;
+            return $this;
         }
-        return true;
+
+        public function emit($event, ...$args)
+        {
+            foreach ($this->handlers[$event] ?? [] as $cb) {
+                $cb(...$args);
+            }
+            return true;
+        }
     }
 }
 
 $exports['newServerImpl'] = function (...$args) {
-    return new PhpursMockNetServer();
+    return new MockNetServer();
 };
 $exports['newServerOptionsImpl'] = function (...$args) {
-    return new PhpursMockNetServer();
+    return new MockNetServer();
 };
 
 $exports['listenImpl'] = function ($server, $options) {
@@ -38,7 +42,7 @@ $exports['listenImpl'] = function ($server, $options) {
         ($server->httpListen)($options);
         return;
     }
-    if ($server instanceof PhpursMockNetServer) {
+    if ($server instanceof MockNetServer) {
         $server->any = (object) ['port' => 0, 'host' => 'localhost'];
         if (class_exists('\\Revolt\\EventLoop')) {
             \Revolt\EventLoop::queue(function () use ($server) {
@@ -64,7 +68,7 @@ $exports['closeImpl'] = function ($server) {
         $server->close();
         return;
     }
-    if ($server instanceof PhpursMockNetServer) {
+    if ($server instanceof MockNetServer) {
         $server->emit('close');
         return;
     }
