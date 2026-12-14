@@ -1,89 +1,118 @@
 <?php
+declare(strict_types=1);
+
+namespace Node\Net\Socket;
+
 // TODO: This FFI module is currently a stub to allow compilation.
 // If you need actual implementations (e.g. using Amphp for networking), PRs are very welcome!
 
-$exports['newImpl'] = function ($o) {
+function newImpl(object $o): \stdClass
+{
     return new \stdClass();
-};
-$exports['addressImpl'] = function ($s) {
+}
+
+function addressImpl(object $s): array
+{
+    return [
+        'port' => 0,
+        'family' => 'IPv4',
+        'address' => '',
+    ];
+}
+
+function bytesReadImpl(object $s): int
+{
+    return (int) ($s->bytesRead ?? 0);
+}
+
+function bytesWrittenImpl(object $s): int
+{
+    return (int) ($s->bytesWritten ?? 0);
+}
+
+function createConnectionImpl(object $o): \stdClass
+{
     return new \stdClass();
-};
-$exports['bytesReadImpl'] = function ($s) {
-    return $s->bytesRead ?? 0;
-};
-$exports['bytesWrittenImpl'] = function ($s) {
-    return $s->bytesWritten ?? 0;
-};
-$exports['createConnectionImpl'] = function ($o) {
-    return new \stdClass();
-};
-$exports['connectTcpImpl'] = function ($s, $o) {
+}
+
+function connectTcpImpl(object $s, object $o): object
+{
     return $s;
-};
-$exports['connectIpcImpl'] = function ($s, $p) {
+}
+
+function connectIpcImpl(object $s, string $p): object
+{
     return $s;
-};
-$exports['connectingImpl'] = function ($s) {
+}
+
+function connectingImpl(object $s): bool
+{
     return false;
-};
-$exports['destroySoonImpl'] = function ($s) {
-    return $s;
-};
-$exports['localAddressImpl'] = function ($s) {
+}
+
+function destroySoonImpl(object $s): void {}
+
+function localAddressImpl(object $s): string
+{
     return '';
-};
-$exports['localPortImpl'] = function ($s) {
+}
+
+function localPortImpl(object $s): int
+{
     return 0;
-};
-$exports['localFamilyImpl'] = function ($s) {
+}
+
+function localFamilyImpl(object $s): string
+{
     return '';
-};
-$exports['pendingImpl'] = function ($s) {
+}
+
+function pendingImpl(object $s): bool
+{
     return false;
-};
-$exports['refImpl'] = function ($s) {
-    return $s;
-};
-$exports['remoteAddressImpl'] = function ($s) {
+}
+
+function refImpl(object $s): void {}
+
+function remoteAddressImpl(object $s): string
+{
     return '';
-};
-$exports['remotePortImpl'] = function ($s) {
+}
+
+function remotePortImpl(object $s): int
+{
     return 0;
-};
-$exports['remoteFamilyImpl'] = function ($s) {
+}
+
+function remoteFamilyImpl(object $s): string
+{
     return '';
-};
-$exports['resetAndDestroyImpl'] = function ($s) {
-    return $s;
-};
-$exports['setKeepAliveImpl'] = function ($s) {
-    return $s;
-};
-$exports['setKeepAliveBooleanImpl'] = function ($s, $b) {
-    return $s;
-};
-$exports['setKeepAliveInitialDelayImpl'] = function ($s, $d) {
-    return $s;
-};
-$exports['setKeepAliveAllImpl'] = function ($s, $b, $d) {
-    return $s;
-};
-$exports['setNoDelayImpl'] = function ($s) {
-    return $s;
-};
-$exports['setNoDelayBooleanImpl'] = function ($s, $b) {
-    return $s;
-};
-$exports['setTimeoutImpl'] = function ($s, $msecs) {
-    return $s;
-};
-$exports['timeoutImpl'] = function ($s) {
-    return 0;
-};
-$exports['unrefImpl'] = function ($s) {
-    return $s;
-};
-$exports['readyStateImpl'] = function ($s) {
-    return '';
-};
-return $exports;
+}
+
+function resetAndDestroyImpl(object $s): void {}
+
+function setKeepAliveImpl(object $s): void {}
+
+function setKeepAliveBooleanImpl(object $s, bool $b): void {}
+
+function setKeepAliveInitialDelayImpl(object $s, int $d): void {}
+
+function setKeepAliveAllImpl(object $s, bool $b, int $d): void {}
+
+function setNoDelayImpl(object $s): void {}
+
+function setNoDelayBooleanImpl(object $s, bool $b): void {}
+
+function setTimeoutImpl(object $s, float $msecs): void {}
+
+function timeoutImpl(object $s): ?float
+{
+    return 0.0;
+}
+
+function unrefImpl(object $s): void {}
+
+function readyStateImpl(object $s): string
+{
+    return 'open';
+}

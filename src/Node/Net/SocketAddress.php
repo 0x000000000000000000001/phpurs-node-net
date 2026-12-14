@@ -1,20 +1,32 @@
 <?php
+declare(strict_types=1);
+
+namespace Node\Net\SocketAddress;
+
 // TODO: This FFI module is currently a stub to allow compilation.
 // If you need actual implementations, PRs are very welcome!
 
-$exports['newImpl'] = function ($options) {
+function newImpl(object $options): \stdClass
+{
     return new \stdClass();
-};
-$exports['address'] = function ($sa) {
+}
+
+function address(mixed $sa): string
+{
     return '';
-};
-$exports['familyImpl'] = function ($sa) {
+}
+
+function familyImpl(mixed $sa): string
+{
     return '';
-};
-$exports['flowLabelImpl'] = function ($sa) {
+}
+
+function flowLabelImpl(mixed $sa): ?int
+{
     return 0;
-};
-$exports['port'] = function ($sa) {
+}
+
+function port(mixed $sa): int
+{
     return 0;
-};
-return $exports;
+}

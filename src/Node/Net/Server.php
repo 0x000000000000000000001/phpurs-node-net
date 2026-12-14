@@ -1,26 +1,26 @@
 <?php
+declare(strict_types=1);
 
-$exports = [];
+namespace Node\Net\Server;
 
 // Event-only TCP server placeholder. Listening emits events without opening
 // a socket; HTTP servers delegate through their httpListen callback.
 if (!\class_exists(MockNetServer::class, false)) {
     class MockNetServer
     {
-        public $handlers = [];
-        public $any = null;
+        /** @var array<string, list<callable>> */
+        public array $handlers = [];
 
-        public function on($event, $cb)
+        public mixed $any = null;
+
+        public function on(string $event, callable $cb): self
         {
-            $key =
-                is_string($event) && strpos($event, 'Symbol(') === 0
-                    ? substr($event, 7, -1)
-                    : $event;
+            $key = \str_starts_with($event, 'Symbol(') ? \substr($event, 7, -1) : $event;
             $this->handlers[$key][] = $cb;
             return $this;
         }
 
-        public function emit($event, ...$args)
+        public function emit(string $event, mixed ...$args): bool
         {
             foreach ($this->handlers[$event] ?? [] as $cb) {
                 $cb(...$args);
@@ -30,22 +30,26 @@ if (!\class_exists(MockNetServer::class, false)) {
     }
 }
 
-$exports['newServerImpl'] = function (...$args) {
+function newServerImpl(): MockNetServer
+{
     return new MockNetServer();
-};
-$exports['newServerOptionsImpl'] = function (...$args) {
-    return new MockNetServer();
-};
+}
 
-$exports['listenImpl'] = function ($server, $options) {
-    if (is_object($server) && isset($server->httpListen) && is_callable($server->httpListen)) {
+function newServerOptionsImpl(object $options): MockNetServer
+{
+    return new MockNetServer();
+}
+
+function listenImpl(object $server, object $options): void
+{
+    if (isset($server->httpListen) && \is_callable($server->httpListen)) {
         ($server->httpListen)($options);
         return;
     }
     if ($server instanceof MockNetServer) {
         $server->any = (object) ['port' => 0, 'host' => 'localhost'];
-        if (class_exists('\\Revolt\\EventLoop')) {
-            \Revolt\EventLoop::queue(function () use ($server) {
+        if (\class_exists(\Revolt\EventLoop::class)) {
+            \Revolt\EventLoop::queue(static function () use ($server): void {
                 $server->emit('listening');
             });
         } else {
@@ -53,18 +57,23 @@ $exports['listenImpl'] = function ($server, $options) {
         }
         return;
     }
-    if (isset($server->requestListener)) {
+    if (
+        isset($server->requestListener) &&
+        \class_exists(\Psr\Log\NullLogger::class) &&
+        \class_exists(\Amp\Http\Server\SocketHttpServer::class)
+    ) {
         $logger = new \Psr\Log\NullLogger();
         $serverHandler = \Amp\Http\Server\SocketHttpServer::createForDirectAccess($logger);
-        $host = $options->host ?? '0.0.0.0';
-        $port = $options->port ?? 80;
+        $host = (string) ($options->host ?? '0.0.0.0');
+        $port = (int) ($options->port ?? 80);
         $serverHandler->expose($host . ':' . $port);
         $server->amphpServer = $serverHandler;
     }
-};
+}
 
-$exports['closeImpl'] = function ($server) {
-    if (is_object($server) && isset($server->httpListen) && method_exists($server, 'close')) {
+function closeImpl(object $server): void
+{
+    if (isset($server->httpListen) && \method_exists($server, 'close')) {
         $server->close();
         return;
     }
@@ -75,28 +84,30 @@ $exports['closeImpl'] = function ($server) {
     if (isset($server->amphpServer)) {
         $server->amphpServer->stop();
     }
-};
+}
 
-$exports['addressTcpImpl'] = function ($server) {
+function addressTcpImpl(object $server): ?array
+{
     return null;
-};
-$exports['addressIpcImpl'] = function ($server) {
+}
+
+function addressIpcImpl(object $server): ?string
+{
     return null;
-};
-$exports['getConnectionsImpl'] = function ($server, $cb) {
-    return null;
-};
-$exports['listeningImpl'] = function ($server) {
+}
+
+function getConnectionsImpl(object $server, callable $cb): void {}
+
+function listeningImpl(object $server): bool
+{
     return true;
-};
-$exports['maxConnectionsImpl'] = function ($server) {
-    return 0;
-};
-$exports['refImpl'] = function ($server) {
-    return null;
-};
-$exports['unrefImpl'] = function ($server) {
-    return null;
-};
+}
 
-return $exports;
+function maxConnectionsImpl(object $server): int
+{
+    return 0;
+}
+
+function refImpl(object $server): void {}
+
+function unrefImpl(object $server): void {}

@@ -1,20 +1,23 @@
 <?php
+declare(strict_types=1);
+
+namespace Node\Net\BlockList;
+
 // TODO: This FFI module is currently a stub to allow compilation.
 // If you need actual implementations, PRs are very welcome!
 
-$exports['addAddressImpl'] = function ($bl, $addr, $ty) {
+function addAddressImpl(mixed $bl, mixed $addr, string $ty): void {}
+
+function addRangeImpl(mixed $bl, mixed $start, mixed $end, mixed $ty): void {}
+
+function addSubnetImpl(mixed $bl, mixed $net, int $prefix, mixed $ty): void {}
+
+function checkImpl(mixed $bl, mixed $addr, mixed $ty): bool
+{
     return false;
-};
-$exports['addRangeImpl'] = function ($bl, $start, $end, $ty) {
-    return false;
-};
-$exports['addSubnetImpl'] = function ($bl, $net, $prefix, $ty) {
-    return false;
-};
-$exports['checkImpl'] = function ($bl, $addr, $ty) {
-    return false;
-};
-$exports['rulesImpl'] = function ($bl) {
+}
+
+function rulesImpl(mixed $bl): array
+{
     return [];
-};
-return $exports;
+}
